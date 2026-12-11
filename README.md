@@ -8,7 +8,9 @@ Launcher for the **ChatGPT desktop app (Microsoft Store, MSIX package `OpenAI.Co
 
 > ⚠️ **Not for the codex CLI.** This patches the *desktop app* only. Also: it flips an unofficial feature flag and uses `config.toml` private fields — both may break on any app update. Use at your own risk (see [Disclaimer](#disclaimer)).
 >
-> Verified against the app build of **2026-11**. Newer builds may behave differently.
+> Verified against the app builds of **2026-11** and **26.1201.5006.0** (2026-12): persistent Chinese UI, custom catalog loading (model picker + context ring) and the startup fix all confirmed working. Newer builds may behave differently.
+>
+> **Heads-up if you also use the codex CLI:** the desktop app and the CLI share `~/.codex/config.toml`. The healer below never overwrites an existing *valid* `model_catalog_json` pointer — but the very first run (fresh config) will set it to this folder's catalog, which then applies to both apps. Keep separate `config.toml` backups if you care.
 
 ## How to use
 
@@ -76,7 +78,7 @@ Measured (same machine, same moment):
 | Symptom | Cause | Fix |
 |:--|:--|:--|
 | "Failed to load ChatGPT config … invalid type: string …, expected a sequence" | `[hooks]` written in the old single-string format; current builds require the MatcherGroup structure | Run the launcher once (`codex-config-fix.py` normalizes it). Correct form: `[[hooks.UserPromptSubmit]]` / `matcher = "*"` / `[[hooks.UserPromptSubmit.hooks]]` / `type = "command"` / `command = "..."` |
-| Model list shrinks / ring disappears / slider shows only 2 steps | `model_catalog_json` in `~/.codex/config.toml` points somewhere stale | `python codex-config-fix.py` re-pins it to this folder's catalog |
+| Model list shrinks / ring disappears / slider shows only 2 steps | `model_catalog_json` in `~/.codex/config.toml` points somewhere stale (dangling) | `python codex-config-fix.py` re-pins it to this folder's catalog. Note: a pointer at an *existing* catalog is deliberately kept as-is (you may have set your own) |
 | Stuck on "Sign in to ChatGPT" after reinstall | Reinstall wiped `~/.codex` (both `config.toml` and `auth.json`); apikey mode relies on `auth.json` existing | Just run the .bat — it rebuilds both |
 | Chinese reverts to English | Store update or logout | Re-run the .bat |
 | Model requests fail | Wrong key, wrong `wire_api`, or unreachable upstream | Check `config.toml`; try the key with `curl` directly |
@@ -89,7 +91,7 @@ Hooks events you can use: `PreModelRequest` / `PostModelRequest` / `PreToolUse` 
 |:--|:--|
 | `Start-ChatGPT-CN.bat` | The only entry point: run this after each boot |
 | `start-chatgpt-cn.ps1` | Main logic: config self-heal → kill old processes → Appx activation with `--host-rules` → CDP cache patch |
-| `codex-config-fix.py` | config.toml healer: rebuilds if missing, re-pins `model_catalog_json`, normalizes `[hooks]` (idempotent, `--check` supported) |
+| `codex-config-fix.py` | config.toml healer: rebuilds if missing, re-pins a *missing/dangling* `model_catalog_json` (existing valid pointers are respected — the desktop app and the codex CLI share this file), normalizes `[hooks]` (idempotent, `--check` supported) |
 | `model-catalog.json` | Model picker entries (DeepSeek templates, all with `max_context_window`) |
 | `config.example.toml` | Copy to `~/.codex/config.toml` and add your key |
 | `blocked-hosts.txt` | Extra black-holed domains (one per line) |

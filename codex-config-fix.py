@@ -141,6 +141,25 @@ def split_top(text):
     return lines, []
 
 
+def from_toml_str(s):
+    """Reverse of toml_str: strip quotes and unescape backslashes."""
+    s = s.strip()
+    if len(s) >= 2 and s[0] == '"' and s[-1] == '"':
+        return s[1:-1].replace("\\\\", "\\")
+    return s
+
+
+def catalog_is_valid(v):
+    """A catalog pointer is valid if the file it names exists.
+
+    The desktop app and the codex CLI share ~/.codex/config.toml. If the user
+    already pointed model_catalog_json at their own (existing) catalog --
+    e.g. for the CLI -- we must NOT hijack it. Only a missing or dangling
+    pointer (stale copy of this folder, deleted file) gets re-pinned to ours.
+    """
+    return os.path.isfile(from_toml_str(v))
+
+
 def main(argv):
     check_only = "--check" in argv
     quiet = "--quiet" in argv
@@ -183,7 +202,14 @@ def main(argv):
             if k in found:
                 continue  # keep first occurrence only (TOML forbids duplicates)
             found[k] = True
-            new_head.append(f"{k} = {want[k]}")
+            if k == "model_catalog_json" and catalog_is_valid(m.group("v")):
+                # user's own valid catalog (e.g. shared with the codex CLI) -- respect it
+                new_head.append(ln)
+                want.pop(k)
+                if not quiet:
+                    print(f"[config-fix] keeping existing model_catalog_json: {ln.strip()}")
+            else:
+                new_head.append(f"{k} = {want[k]}")
         else:
             new_head.append(ln)
 
