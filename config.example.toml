@@ -1,0 +1,31 @@
+# Example ~/.codex/config.toml for using DeepSeek as the model provider.
+# Copy to C:\Users\<you>\.codex\config.toml and replace the API key.
+# NOTE: top-level keys (model_catalog_json / model / model_provider) MUST stay
+# above every [section]; putting them after one silently attaches them to it.
+
+model_catalog_json = "C:\\path\\to\\chatgpt-desktop-cn\\model-catalog.json"
+model = "deepseek-chat"
+model_provider = "deepseek"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com/v1"
+# The key MUST be inlined (experimental_bearer_token). env_key does NOT work:
+# the GUI is launched via Appx activation and does not inherit env vars.
+experimental_bearer_token = "sk-REPLACE-WITH-YOUR-KEY"
+# DeepSeek speaks the OpenAI chat-completions protocol. If your upstream
+# natively supports the Responses API (e.g. some aggregators), use "responses".
+wire_api = "chat"
+request_max_retries = 8
+stream_max_retries = 8
+stream_idle_timeout_ms = 3600000
+
+[desktop]
+conversationDetailMode = "STEPS_COMMANDS"
+sansFontSize = 14
+codeFontSize = 13
+localeOverride = "zh-CN"
+show-context-window-usage = true
+
+[windows]
+sandbox = "unelevated"

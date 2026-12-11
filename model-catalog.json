@@ -1,0 +1,54 @@
+{
+  "models": [
+    {
+      "slug": "deepseek-chat",
+      "display_name": "DeepSeek Chat (V3)",
+      "description": "DeepSeek official API, non-reasoning model, 128k context",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        { "effort": "none", "description": "No thinking" },
+        { "effort": "minimal", "description": "Minimal" },
+        { "effort": "low", "description": "Low" },
+        { "effort": "medium", "description": "Medium" },
+        { "effort": "high", "description": "High" },
+        { "effort": "xhigh", "description": "Extra high" },
+        { "effort": "max", "description": "Max" },
+        { "effort": "ultra", "description": "Ultra" }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 10,
+      "support_verbosity": false,
+      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "experimental_supported_tools": [],
+      "max_context_window": 128000,
+      "base_instructions": ""
+    },
+    {
+      "slug": "deepseek-reasoner",
+      "display_name": "DeepSeek Reasoner (R1)",
+      "description": "DeepSeek official API, reasoning model, 128k context",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        { "effort": "none", "description": "No thinking" },
+        { "effort": "minimal", "description": "Minimal" },
+        { "effort": "low", "description": "Low" },
+        { "effort": "medium", "description": "Medium" },
+        { "effort": "high", "description": "High" },
+        { "effort": "xhigh", "description": "Extra high" },
+        { "effort": "max", "description": "Max" },
+        { "effort": "ultra", "description": "Ultra" }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 20,
+      "support_verbosity": false,
+      "truncation_policy": { "mode": "tokens", "limit": 10000 },
+      "experimental_supported_tools": [],
+      "max_context_window": 128000,
+      "base_instructions": ""
+    }
+  ]
+}

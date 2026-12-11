@@ -1,0 +1,10 @@
+# Extra domains to black-hole at startup (one per line).
+# Only add domains that are "needed by the app but unreachable from your network"
+# and whose failure is slow (TCP timeout instead of instant refusal).
+# NEVER add static/CDN domains (cdn.oaistatic.com, persistent.oaistatic.com,
+# cdn.openai.com, help.openai.com) -- blocking them blanks the UI.
+#
+# Examples (already built-in, listed for reference):
+# chatgpt.com
+# api.chatgpt.com
+# desktop.chatgpt.com

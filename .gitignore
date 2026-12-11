@@ -1,0 +1,5 @@
+# never commit real keys or logs
+keys*.txt
+*.log
+*.bak
+__pycache__/
